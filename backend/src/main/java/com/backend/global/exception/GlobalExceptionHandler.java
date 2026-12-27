@@ -16,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.backend.global.response.ApiResponse;
@@ -45,8 +46,8 @@ public class GlobalExceptionHandler {
 		return toResponse(ErrorCode.INVALID_INPUT);
 	}
 
-	@ExceptionHandler(NoResourceFoundException.class)
-	public ResponseEntity<ApiResponse<Void>> handleNotFound(NoResourceFoundException e) {
+	@ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
+	public ResponseEntity<ApiResponse<Void>> handleNotFound(Exception e) {
 		return toResponse(ErrorCode.NOT_FOUND);
 	}
 
