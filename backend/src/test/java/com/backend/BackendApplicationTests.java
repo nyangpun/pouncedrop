@@ -12,14 +12,14 @@ import com.backend.support.IntegrationTest;
 class BackendApplicationTests extends IntegrationTest {
 
 	@Autowired
-	private JdbcTemplate jdbcTemplate;
+	private JdbcTemplate jdbc;
 
 	@Autowired
 	private StringRedisTemplate redisTemplate;
 
 	@Test
 	void connectsToPostgresAndRedis() {
-		assertThat(jdbcTemplate.queryForObject("select 1", Integer.class)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("select 1", Integer.class)).isEqualTo(1);
 
 		redisTemplate.opsForValue().set("ping", "pong");
 		assertThat(redisTemplate.opsForValue().get("ping")).isEqualTo("pong");

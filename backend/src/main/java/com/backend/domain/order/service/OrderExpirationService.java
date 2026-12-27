@@ -29,29 +29,24 @@ public class OrderExpirationService {
 	 * 서버 여러 대가 같은 주문을 집어도 OrderExpirer가 행을 잠그고 다시 확인하므로 재고는 한 번만 복구된다.
 	 */
 	public int expireOverdue() {
-		int total = 0;
-		int expired;
-		do {
-			expired = expireBatch();
-			total += expired;
-			// 밀린 주문이 많으면 다음 주기를 기다리지 않고 이어서 처리한다
-		} while (expired == BATCH_SIZE);
-		return total;
-	}
-
-	private int expireBatch() {
 		int expired = 0;
-		List<Long> orderIds = orderRepository.findOverdueIds(
-			OrderStatus.PENDING_PAYMENT, clock.instant(), PaymentStatus.UNSETTLED, Limit.of(BATCH_SIZE));
-		for (Long orderId : orderIds) {
-			try {
-				if (orderExpirer.expire(orderId)) {
-					expired++;
+		boolean failed = false;
+		List<Long> orderIds;
+		do {
+			orderIds = orderRepository.findOverdueIds(
+				OrderStatus.PENDING_PAYMENT, clock.instant(), PaymentStatus.UNSETTLED, Limit.of(BATCH_SIZE));
+			for (Long orderId : orderIds) {
+				try {
+					if (orderExpirer.expire(orderId)) {
+						expired++;
+					}
+				} catch (RuntimeException e) {
+					failed = true;
+					log.error("주문 만료 처리 실패. orderId={}", orderId, e);
 				}
-			} catch (RuntimeException e) {
-				log.error("주문 만료 처리 실패. orderId={}", orderId, e);
 			}
-		}
+			// 밀린 주문이 더 있으면 이어서 처리한다. 실패가 있으면 같은 주문을 계속 집지 않도록 다음 주기로 넘긴다
+		} while (orderIds.size() == BATCH_SIZE && !failed);
 		return expired;
 	}
 }

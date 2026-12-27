@@ -1,5 +1,6 @@
 plugins {
 	java
+	jacoco
 	id("org.springframework.boot") version "3.5.9"
 	id("io.spring.dependency-management") version "1.1.7"
 }
@@ -63,4 +64,17 @@ tasks.withType<Test> {
 	useJUnitPlatform()
 	// 포크마다 전용 PostgreSQL/Redis 컨테이너를 쓰므로 테스트 클래스끼리 간섭하지 않는다
 	maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+}
+
+tasks.test {
+	finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.jacocoTestReport {
+	reports {
+		csv.required = true
+	}
+	classDirectories.setFrom(files(classDirectories.files.map {
+		fileTree(it) { exclude("**/entity/Q*.class") } // QueryDSL이 만든 코드
+	}))
 }

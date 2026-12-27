@@ -104,14 +104,16 @@ class OrderExpirationTests extends IntegrationTest {
 		assertThat(fixtures.remaining(product.getId())).isEqualTo(3);
 	}
 
+	/** 서버들이 한 묶음을 나눠 처리해도 밀린 주문을 남기고 멈추지 않는다. */
 	@Test
-	void backlogLargerThanOneBatchIsClearedAtOnce() {
-		Product product = fixtures.openProduct(150);
-		IntStream.range(0, 150).forEach(i -> order(product));
+	void backlogLargerThanOneBatchIsClearedAtOnce() throws Exception {
+		Product product = fixtures.openProduct(250);
+		IntStream.range(0, 250).forEach(i -> order(product));
 		clock.advance(PAYMENT_TIMEOUT);
 
-		expirationService.expireOverdue();
-		assertThat(fixtures.remaining(product.getId())).isEqualTo(150);
+		var result = ConcurrentRunner.run(3, 3, i -> expirationService.expireOverdue());
+		assertThat(result.failures()).isEmpty();
+		assertThat(fixtures.remaining(product.getId())).isEqualTo(250);
 	}
 
 	@Test

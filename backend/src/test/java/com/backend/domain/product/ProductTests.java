@@ -20,6 +20,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import com.backend.domain.order.dto.OrderCreateRequest;
+import com.backend.domain.order.service.OrderService;
 import com.backend.domain.product.entity.Product;
 import com.backend.domain.product.entity.Stock;
 import com.backend.domain.product.repository.StockRepository;
@@ -38,6 +40,9 @@ class ProductTests extends IntegrationTest {
 
 	@Autowired
 	private Fixtures fixtures;
+
+	@Autowired
+	private OrderService orderService;
 
 	@Autowired
 	private StockRepository stockRepository;
@@ -78,6 +83,16 @@ class ProductTests extends IntegrationTest {
 
 		mvc.perform(asAdmin(delete("/api/v1/admin/products/" + id).with(csrf()))).andExpect(status().isOk());
 		mvc.perform(get("/api/v1/products/" + id)).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void productWithOrdersCannotBeDeleted() throws Exception {
+		Product product = fixtures.openProduct(10);
+		orderService.place(fixtures.user().getId(), "key-00000001", new OrderCreateRequest(product.getId(), 1));
+
+		mvc.perform(asAdmin(delete("/api/v1/admin/products/" + product.getId()).with(csrf())))
+			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PRODUCT_HAS_ORDERS"));
+		assertThat(fixtures.remaining(product.getId())).isEqualTo(9);
 	}
 
 	@Test

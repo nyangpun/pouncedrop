@@ -200,6 +200,37 @@ class OrderTests extends IntegrationTest {
 	}
 
 	@Test
+	void adminShipsAndCompletesPaidOrder() throws Exception {
+		long id = orderId(order(buyer, "key-00000001", fixtures.openProduct(1).getId(), 1));
+		LoginUser admin = new LoginUser(fixtures.admin());
+
+		mvc.perform(post("/api/v1/admin/orders/" + id + "/ship").with(csrf()).with(user(admin)))
+			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("INVALID_ORDER_STATUS"));
+
+		mvc.perform(post("/api/v1/orders/" + id + "/payments").with(csrf()).with(user(new LoginUser(buyer)))
+			.header("Idempotency-Key", "ship-payment-" + id).contentType(MediaType.APPLICATION_JSON)
+			.content("{\"cardToken\":\"mock-approve\"}")).andExpect(status().isOk());
+		mvc.perform(post("/api/v1/admin/orders/" + id + "/ship").with(csrf()).with(user(admin))).andExpect(status().isOk());
+		mvc.perform(post("/api/v1/admin/orders/" + id + "/complete").with(csrf()).with(user(admin))).andExpect(status().isOk());
+
+		mvc.perform(get("/api/v1/orders/" + id).with(user(new LoginUser(buyer))))
+			.andExpect(jsonPath("$.data.order.status").value("COMPLETED"))
+			.andExpect(jsonPath("$.data.histories.length()").value(4));
+		mvc.perform(get("/api/v1/orders/" + id + "/payments").with(user(new LoginUser(buyer))))
+			.andExpect(jsonPath("$.data[0].status").value("APPROVED"));
+	}
+
+	@Test
+	void buyerCancelsOwnOrder() throws Exception {
+		Product product = fixtures.openProduct(1);
+		long id = orderId(order(buyer, "key-00000001", product.getId(), 1));
+
+		mvc.perform(post("/api/v1/orders/" + id + "/cancel").with(csrf()).with(user(new LoginUser(buyer))))
+			.andExpect(status().isOk());
+		assertThat(fixtures.remaining(product.getId())).isEqualTo(1);
+	}
+
+	@Test
 	void myOrdersShowOnlyMine() throws Exception {
 		Product product = fixtures.openProduct(10);
 		long mine = orderId(order(buyer, "key-00000001", product.getId(), 1));

@@ -15,6 +15,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -24,10 +25,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.backend.domain.order.dto.OrderCreateRequest;
+import com.backend.domain.order.entity.Order;
 import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.service.OrderExpirationService;
 import com.backend.domain.order.service.OrderService;
 import com.backend.domain.payment.dto.PaymentResponse;
+import com.backend.domain.payment.entity.Payment;
 import com.backend.domain.payment.entity.PaymentStatus;
 import com.backend.domain.payment.entity.RefundStatus;
 import com.backend.domain.payment.gateway.MockPaymentGateway;
@@ -252,6 +255,41 @@ class PaymentTests extends IntegrationTest {
 
 		assertThat(paymentService.refund(buyer, orderId).status()).isEqualTo(RefundStatus.COMPLETED);
 		assertThat(orderStatus()).isEqualTo(OrderStatus.CANCELLED);
+	}
+
+	@Test
+	void sameKeyOnTwoOrdersAtOnceChargesOnlyOne() throws Exception {
+		Long another = orderService.place(buyer, key(), new OrderCreateRequest(product.getId(), 1)).id();
+		String key = key();
+
+		var result = ConcurrentRunner.run(20, 20,
+			i -> paymentService.pay(buyer, i % 2 == 0 ? orderId : another, key, MockPaymentGateway.APPROVE));
+
+		assertThat(result.failures().keySet()).containsExactly("IDEMPOTENCY_KEY_REUSED");
+		verify(paymentGateway, times(1)).approve(anyString(), anyLong(), anyString());
+	}
+
+	@Test
+	void refundOfPaymentUnknownToGatewayFails() {
+		pay(MockPaymentGateway.APPROVE);
+		doReturn(new PgResult.NotFound()).when(paymentGateway).refund(anyString(), anyString(), anyLong());
+
+		assertThat(paymentService.refund(buyer, orderId).status()).isEqualTo(RefundStatus.FAILED);
+		assertThat(orderStatus()).isEqualTo(OrderStatus.PAID);
+	}
+
+	@Test
+	void unknownCardIsDeclined() {
+		assertThat(pay("no-such-card").status()).isEqualTo(PaymentStatus.FAILED);
+	}
+
+	@Test
+	void settledPaymentCannotChange() {
+		Payment payment = new Payment(new Order(null, product, 1, "key", Instant.now()), "key");
+		payment.fail("거절");
+
+		assertThatThrownBy(() -> payment.approve("tx")).isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(payment::refunded).isInstanceOf(IllegalStateException.class);
 	}
 
 	@Test

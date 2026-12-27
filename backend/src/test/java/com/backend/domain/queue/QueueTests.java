@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -202,6 +204,10 @@ class QueueTests extends IntegrationTest {
 		LoginUser loginUser = new LoginUser(fixtures.user());
 		mvc.perform(post("/api/v1/products/" + productId + "/queue").with(csrf()).with(user(loginUser)))
 			.andExpect(status().isOk()).andExpect(jsonPath("$.data.state").value("WAITING"));
+		mvc.perform(delete("/api/v1/products/" + productId + "/queue").with(csrf()).with(user(loginUser)))
+			.andExpect(status().isOk());
+		mvc.perform(get("/api/v1/products/" + productId + "/queue").with(user(loginUser)))
+			.andExpect(status().isOk()).andExpect(jsonPath("$.data.state").value("NONE"));
 		mvc.perform(post("/api/v1/products/0/queue").with(csrf()).with(user(loginUser)))
 			.andExpect(status().isNotFound());
 	}

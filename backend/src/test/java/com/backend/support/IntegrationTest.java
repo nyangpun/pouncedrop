@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.containers.GenericContainer;
@@ -36,9 +37,16 @@ public abstract class IntegrationTest {
 	@MockitoSpyBean
 	protected PaymentGateway paymentGateway;
 
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	/** 앞선 테스트가 남긴 미결제 주문을 정리한다. 만료나 결제 확정 작업이 그 주문까지 처리하지 않게 한다. */
 	@BeforeEach
-	void resetClock() {
+	void resetSharedState() {
 		clock.reset();
+		jdbcTemplate.update("update payment set status = 'FAILED' where status in ('IN_PROGRESS', 'UNKNOWN')");
+		jdbcTemplate.update("update refund set status = 'FAILED' where status = 'REQUESTED'");
+		jdbcTemplate.update("update orders set status = 'CANCELLED' where status = 'PENDING_PAYMENT'");
 	}
 
 	static {

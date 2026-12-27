@@ -131,6 +131,19 @@ class OAuth2LoginTests extends IntegrationTest {
 	}
 
 	@Test
+	void missingOrLongNicknameIsAccepted() throws Exception {
+		String noName = UUID.randomUUID().toString();
+		String longName = UUID.randomUUID().toString();
+		login("google", Map.of("sub", noName));
+		login("google", Map.of("sub", longName, "name", "냥".repeat(80)));
+
+		assertThat(userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, noName).orElseThrow().getNickname())
+			.isEqualTo("GOOGLE 회원");
+		assertThat(userRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, longName).orElseThrow().getNickname())
+			.hasSize(50);
+	}
+
+	@Test
 	void concurrentFirstLoginCreatesOneMember() throws Exception {
 		String sub = UUID.randomUUID().toString();
 		Callable<Long> task = () -> userService.findOrCreateOAuth(AuthProvider.GOOGLE, sub, null, "냥").getId();
