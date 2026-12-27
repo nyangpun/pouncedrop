@@ -8,8 +8,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.backend.domain.order.service.OrderService;
 import com.backend.global.response.ApiResponse;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "관리자 - 주문")
 @RestController
 @RequestMapping("/api/v1/admin/orders")
 @RequiredArgsConstructor

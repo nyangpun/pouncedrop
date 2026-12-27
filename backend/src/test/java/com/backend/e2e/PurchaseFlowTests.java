@@ -26,7 +26,8 @@ import com.backend.support.IntegrationTest;
  * 스케줄러가 다른 테스트의 Redis 데이터를 건드리지 않도록 끝나면 컨텍스트를 닫는다.
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
-	properties = {"custom.scheduling.enabled=true", "custom.queue.promotionInterval=100ms"})
+	properties = {"custom.scheduling.enabled=true", "custom.queue.promotionInterval=100ms",
+		"custom.order.expirationInterval=300ms"})
 @DirtiesContext
 class PurchaseFlowTests extends IntegrationTest {
 

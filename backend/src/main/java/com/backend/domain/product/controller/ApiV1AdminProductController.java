@@ -18,9 +18,11 @@ import com.backend.domain.product.service.ProductService;
 import com.backend.global.response.ApiResponse;
 
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /** /api/v1/admin/** 권한은 SecurityConfig에서 확인한다. */
+@Tag(name = "관리자 - 상품")
 @RestController
 @RequestMapping("/api/v1/admin/products")
 @RequiredArgsConstructor

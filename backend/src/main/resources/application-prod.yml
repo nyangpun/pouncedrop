@@ -15,6 +15,11 @@ server:
     session:
       cookie:
         secure: true
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 custom:
   site:
     frontUrl: ${FRONT_URL}

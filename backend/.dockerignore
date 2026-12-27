@@ -1,0 +1,6 @@
+.gradle
+build
+bin
+.idea
+.vscode
+src/main/resources/application-secret.yml

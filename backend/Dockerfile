@@ -8,5 +8,7 @@ RUN ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
+RUN useradd --system --no-create-home app
+USER app
 COPY --from=builder /app/build/libs/*-SNAPSHOT.jar app.jar
 ENTRYPOINT ["java", "-Dspring.profiles.active=prod,secret", "-jar", "app.jar"]

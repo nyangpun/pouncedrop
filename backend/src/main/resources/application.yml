@@ -50,6 +50,9 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 100
+springdoc:
+  # 컨트롤러가 아니라 Security 필터가 처리하는 로그인도 문서에 넣는다
+  show-login-endpoint: true
 custom:
   order:
     paymentTimeout: 10m

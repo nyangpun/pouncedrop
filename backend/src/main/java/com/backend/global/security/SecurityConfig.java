@@ -33,6 +33,8 @@ public class SecurityConfig {
 		http
 			.authorizeHttpRequests(authorize -> authorize
 				.requestMatchers("/error", "/api/v1/auth/csrf").permitAll()
+				// API 문서. prod 프로필에서는 springdoc을 꺼서 주소 자체가 없다
+				.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/products/{id}").permitAll()
 				.requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

@@ -20,8 +20,10 @@ import com.backend.global.security.LoginUser;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "결제와 환불")
 @RestController
 @RequestMapping("/api/v1/orders/{orderId}")
 @RequiredArgsConstructor

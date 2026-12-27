@@ -16,8 +16,10 @@ import com.backend.global.response.ApiResponse;
 import com.backend.global.security.LoginUser;
 
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "회원")
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor

@@ -13,8 +13,10 @@ import com.backend.domain.queue.service.QueueService;
 import com.backend.global.response.ApiResponse;
 import com.backend.global.security.LoginUser;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
+@Tag(name = "대기열")
 @RestController
 @RequestMapping("/api/v1/products/{productId}/queue")
 @RequiredArgsConstructor

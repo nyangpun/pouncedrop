@@ -158,6 +158,8 @@ class LockComparisonTests extends IntegrationTest {
 			? Integer.parseInt(redis.opsForValue().get(redisKey))
 			: fixtures.remaining(product.getId());
 		redis.delete(redisKey);
+		// 결제 대기 주문이 남으면 뒤에 도는 만료 테스트가 모두 처리하느라 느려진다
+		jdbc.update("delete from orders where product_id = ?", product.getId());
 		assertThat(result.success()).isEqualTo(sold);
 		return new Round(sold, remaining, conflicts.get(), result.elapsed().toMillis(), result.failures().toString());
 	}
