@@ -154,12 +154,12 @@ Java 21, Docker, Node 20, pnpm이 필요합니다.
    pnpm install
    pnpm dev
    ```
-5. http://localhost:3000 에 접속합니다.
+5. http://localhost:3000 에 접속합니다. API 문서는 http://localhost:8080/swagger-ui.html 에 있습니다.
 
 구글, 카카오 로그인을 쓰려면 `backend/src/main/resources/application-secret.yml.default`를 `application-secret.yml`로 복사해 키를 넣습니다. 키가 없어도 이메일 로그인과 나머지 기능은 동작합니다.
 
 ### 테스트
-Docker만 켜져 있으면 됩니다. PostgreSQL과 Redis는 Testcontainers가 띄웁니다.
+Docker만 켜져 있으면 됩니다. PostgreSQL과 Redis는 Testcontainers가 띄웁니다. 가입부터 환불까지의 HTTP 흐름, 권한과 CSRF, Redis 컨테이너를 멈춘 상황, 결제 타임아웃까지 확인합니다.
 ```bash
 cd backend
 ./gradlew clean build
@@ -191,6 +191,7 @@ cd backend
 ## 문서
 - [결정 기록](docs/decisions.md)
 - [동시성 실험](docs/concurrency.md)
+- [성능 점검](docs/performance.md)
 - [원복 검증](docs/verification.md)
 - [예상 질문과 답](docs/interview.md)
 - [진행 상황](docs/PROGRESS.md)
