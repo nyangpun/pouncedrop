@@ -1,11 +1,15 @@
 package com.backend.e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
@@ -27,7 +31,7 @@ import com.backend.support.IntegrationTest;
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
 	properties = {"custom.scheduling.enabled=true", "custom.queue.promotionInterval=100ms",
-		"custom.order.expirationInterval=300ms"})
+		"custom.order.expirationInterval=300ms", "custom.payment.reconcileInterval=300ms"})
 @DirtiesContext
 class PurchaseFlowTests extends IntegrationTest {
 
@@ -115,6 +119,30 @@ class PurchaseFlowTests extends IntegrationTest {
 			}
 			assertThat(status).isEqualTo("EXPIRED");
 			assertThat(client.get("/api/v1/products/" + productId).data().get("remainingQuantity").asInt()).isEqualTo(1);
+		}
+	}
+
+	@Test
+	void slowGatewayDoesNotStopTheQueue() throws Exception {
+		Long productId = fixtures.openProduct(2).getId();
+		CountDownLatch inquiring = new CountDownLatch(1);
+		CountDownLatch release = new CountDownLatch(1);
+		doAnswer(call -> {
+			inquiring.countDown();
+			release.await(30, TimeUnit.SECONDS);
+			return call.callRealMethod();
+		}).when(paymentGateway).inquire(anyString());
+
+		try (ApiClient client = newMember(); ApiClient next = newMember()) {
+			long orderId = order(client, productId, waitForEntry(client, productId), "order-0001").data().get("id").asLong();
+			assertThat(pay(client, orderId, MockPaymentGateway.TIMEOUT_AFTER_APPROVAL).data().get("status").asText())
+				.isEqualTo("UNKNOWN");
+			clock.advance(Duration.ofSeconds(31));
+			assertThat(inquiring.await(10, TimeUnit.SECONDS)).isTrue();
+
+			assertThat(waitForEntry(next, productId)).isNotBlank();
+		} finally {
+			release.countDown();
 		}
 	}
 

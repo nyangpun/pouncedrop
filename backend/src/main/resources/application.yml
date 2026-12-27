@@ -37,6 +37,11 @@ spring:
             token-uri: https://kauth.kakao.com/oauth/token
             user-info-uri: https://kapi.kakao.com/v2/user/me
             user-name-attribute: id
+  task:
+    scheduling:
+      pool:
+        # 기본값은 1개다. PG 조회가 느려져도 입장과 주문 만료가 멈추지 않게 작업 수만큼 둔다
+        size: 3
   web:
     resources:
       add-mappings: false

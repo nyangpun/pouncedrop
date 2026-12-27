@@ -117,6 +117,7 @@ erDiagram
 		bigint payment_id FK,UK
 		bigint amount
 		varchar status
+		int attempt "거절 후 재요청 횟수"
 		varchar pg_refund_id
 		varchar failure_reason
 	}

@@ -47,8 +47,8 @@ public class OrderService {
 		}
 		try {
 			return optimisticRetry.run(() -> orderPlacer.place(userId, idempotencyKey, request));
-		} catch (DataIntegrityViolationException e) {
-			// 같은 키의 요청이 동시에 들어와 먼저 저장됐다. 이 요청의 재고 차감은 롤백됐다
+		} catch (DataIntegrityViolationException | BusinessException e) {
+			// 겹쳐 들어온 같은 키의 요청이 먼저 저장됐을 수 있다. 그 요청이 마지막 재고를 썼으면 여기서는 품절로 보인다
 			return findExisting(userId, idempotencyKey, request).orElseThrow(() -> e);
 		}
 	}

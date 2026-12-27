@@ -31,7 +31,12 @@ public class QueuedOrderService {
 		if (existing.isPresent()) {
 			return existing.get();
 		}
-		queueService.verifyEntry(request.productId(), userId, queueToken);
+		try {
+			queueService.verifyEntry(request.productId(), userId, queueToken);
+		} catch (BusinessException e) {
+			// 겹쳐 들어온 같은 요청이 그 사이 주문을 마치고 토큰을 썼을 수 있다
+			return orderService.findExisting(userId, idempotencyKey, request).orElseThrow(() -> e);
+		}
 		try {
 			OrderResponse order = orderService.place(userId, idempotencyKey, request);
 			releaseEntry(userId, request.productId());

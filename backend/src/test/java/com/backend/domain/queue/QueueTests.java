@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
 
 import org.junit.jupiter.api.Test;
@@ -194,6 +196,25 @@ class QueueTests extends IntegrationTest {
 		assertThatThrownBy(() -> queuedOrderService.place(buyer, "key-00000001", token, new OrderCreateRequest(productId, 1)))
 			.isInstanceOf(BusinessException.class);
 		assertThat(queueService.getStatus(productId, buyer).state()).isEqualTo(NONE);
+	}
+
+	/** 먼저 끝난 요청이 마지막 재고와 입장 토큰을 써도, 겹친 재전송은 품절이나 403이 아니라 같은 주문을 받는다. */
+	@Test
+	void duplicatedRequestsForLastItemAllGetTheSameOrder() throws Exception {
+		for (int round = 0; round < 10; round++) {
+			Long productId = fixtures.openProduct(1).getId();
+			Long buyer = fixtures.user().getId();
+			queueService.enter(productId, buyer);
+			queueService.promoteAll();
+			String token = queueService.getStatus(productId, buyer).token();
+			Set<Long> orderIds = ConcurrentHashMap.newKeySet();
+
+			var result = ConcurrentRunner.run(10, 10, i -> orderIds.add(
+				queuedOrderService.place(buyer, "key-00000001", token, new OrderCreateRequest(productId, 1)).id()));
+
+			assertThat(result.failures()).isEmpty();
+			assertThat(orderIds).hasSize(1);
+		}
 	}
 
 	@Test

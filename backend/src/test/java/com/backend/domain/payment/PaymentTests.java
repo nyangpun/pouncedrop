@@ -16,6 +16,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -255,6 +257,23 @@ class PaymentTests extends IntegrationTest {
 
 		assertThat(paymentService.refund(buyer, orderId).status()).isEqualTo(RefundStatus.COMPLETED);
 		assertThat(orderStatus()).isEqualTo(OrderStatus.CANCELLED);
+	}
+
+	/** PG는 같은 키에 처음 결과를 그대로 돌려준다. 거절된 환불을 같은 키로 다시 보내면 계속 거절된다. */
+	@Test
+	void refundAfterDeclineUsesNewKey() {
+		pay(MockPaymentGateway.APPROVE);
+		Set<String> declinedKeys = new HashSet<>();
+		doAnswer(call -> {
+			if (declinedKeys.isEmpty() || declinedKeys.contains(call.<String>getArgument(0))) {
+				declinedKeys.add(call.getArgument(0));
+				return new PgResult.Declined("PG 점검");
+			}
+			return call.callRealMethod();
+		}).when(paymentGateway).refund(anyString(), anyString(), anyLong());
+
+		assertThat(paymentService.refund(buyer, orderId).status()).isEqualTo(RefundStatus.FAILED);
+		assertThat(paymentService.refund(buyer, orderId).status()).isEqualTo(RefundStatus.COMPLETED);
 	}
 
 	@Test

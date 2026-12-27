@@ -13,7 +13,8 @@ export default function Header() {
 	const logout = useMutation({
 		mutationFn: () => apiSend<void>("POST", "/api/v1/auth/logout"),
 		onSuccess: () => {
-			queryClient.clear();
+			// clear는 화면에 떠 있는 로그인 정보를 다시 읽지 않는다
+			queryClient.resetQueries();
 			router.push("/");
 		},
 	});

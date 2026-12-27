@@ -12,7 +12,8 @@ export default function LoginForm() {
 	const login = useMutation({
 		mutationFn: (form: Record<string, string>) => apiSend<void>("POST", "/api/v1/auth/login", { form }),
 		onSuccess: () => {
-			queryClient.clear();
+			// clear는 화면에 떠 있는 로그인 정보를 다시 읽지 않는다
+			queryClient.resetQueries();
 			router.push("/");
 		},
 	});

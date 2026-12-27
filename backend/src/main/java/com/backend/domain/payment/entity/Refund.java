@@ -40,6 +40,10 @@ public class Refund extends BaseTimeEntity {
 	@Column(nullable = false, length = 20)
 	private RefundStatus status;
 
+	// 거절된 뒤 다시 요청할 때마다 늘어난다
+	@Column(nullable = false)
+	private int attempt;
+
 	private String pgRefundId;
 
 	private String failureReason;
@@ -48,17 +52,19 @@ public class Refund extends BaseTimeEntity {
 		this.payment = payment;
 		this.amount = payment.getAmount();
 		this.status = RefundStatus.REQUESTED;
+		this.attempt = 1;
 	}
 
-	/** 몇 번을 다시 보내도 PG가 같은 환불로 알아보는 키 */
+	/** 응답을 못 받아 다시 보낼 때는 같고, 거절된 뒤 새로 요청하면 달라진다. PG는 같은 키에 같은 결과만 돌려준다. */
 	public String getIdempotencyKey() {
-		return "refund-" + payment.getId();
+		return "refund-" + payment.getId() + "-" + attempt;
 	}
 
 	public void requestAgain() {
 		if (status == RefundStatus.FAILED) {
 			this.status = RefundStatus.REQUESTED;
 			this.failureReason = null;
+			this.attempt++;
 		}
 	}
 
