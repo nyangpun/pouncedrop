@@ -28,6 +28,7 @@ export default function Header() {
 				<span className="flex-1" />
 				{me.data && (
 					<>
+						{me.data.role === "ADMIN" && <Link href="/admin">관리</Link>}
 						<Link href="/orders">내 주문</Link>
 						<span className="text-gray-600">{me.data.nickname}</span>
 						<button type="button" disabled={logout.isPending} onClick={() => logout.mutate()}>
