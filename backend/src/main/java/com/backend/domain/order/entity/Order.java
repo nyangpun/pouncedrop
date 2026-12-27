@@ -81,6 +81,11 @@ public class Order extends BaseTimeEntity {
 		return user.getId().equals(userId);
 	}
 
+	/** 기한과 같은 시각부터 만료다. 결제는 기한 전에만 받는다. */
+	public boolean isOverdue(Instant now) {
+		return !now.isBefore(paymentDeadline);
+	}
+
 	public void changeStatus(OrderStatus target) {
 		if (!status.canChangeTo(target)) {
 			throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);

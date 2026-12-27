@@ -1,5 +1,6 @@
 package com.backend.domain.order.service;
 
+import java.time.Clock;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -29,6 +30,7 @@ public class OrderService {
 	private final OrderStatusChanger statusChanger;
 	private final OrderRepository orderRepository;
 	private final OrderStatusHistoryRepository historyRepository;
+	private final Clock clock;
 
 	/**
 	 * 같은 회원이 같은 멱등키로 다시 요청하면 처음 만든 주문을 돌려준다.
@@ -82,6 +84,16 @@ public class OrderService {
 			throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
 		}
 		statusChanger.change(order, OrderStatus.CANCELLED, "사용자 취소");
+	}
+
+	/** 결제 기한 안에 있는 주문만 결제 완료로 바꾼다. */
+	@Transactional
+	public void markPaid(Long orderId) {
+		Order order = lock(orderId);
+		if (order.isOverdue(clock.instant())) {
+			throw new BusinessException(ErrorCode.PAYMENT_DEADLINE_PASSED);
+		}
+		statusChanger.change(order, OrderStatus.PAID, "결제 완료");
 	}
 
 	@Transactional

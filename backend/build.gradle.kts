@@ -61,5 +61,5 @@ tasks.withType<JavaCompile> {
 tasks.withType<Test> {
 	useJUnitPlatform()
 	// 포크마다 전용 PostgreSQL/Redis 컨테이너를 쓰므로 테스트 클래스끼리 간섭하지 않는다
-	maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
+	maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
 }

@@ -7,3 +7,5 @@
 | `Stock`의 `@Version` | `OversellTests.concurrentOrdersSellExactlyTheStock` | 재고 100개에 주문 500건 (초과 판매) |
 | `orders(user_id, idempotency_key)` 유니크 제약 | `OrderTests.concurrentRequestsWithSameKeyCreateOneOrder` | 같은 멱등키로 주문이 여러 건 생김 |
 | 재고 복구 쿼리의 `version + 1` | `OrderTests.ordersAndCancelsTogetherKeepStockConsistent` | 남은 재고 70개여야 하는데 46개 (차감이 복구를 덮어씀) |
+| 주문 행의 비관적 락 (`findForUpdate`의 `@Lock`) | `OrderExpirationTests.schedulersOnSeveralServersRestoreStockOnce` | 재고 20개여야 하는데 69개 (여러 번 복구됨) |
+| 위와 같음 | `OrderExpirationTests.expirationWaitsForPaymentInProgress` | 진행 중인 결제를 기다리지 않고 만료 처리됨 |
