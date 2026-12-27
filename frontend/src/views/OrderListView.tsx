@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { ORDER_STATUS_LABEL, useOrders } from "@/entities/order";
 import { formatDateTime, formatPrice } from "@/shared/lib/format";
-import { ErrorMessage, Notice } from "@/shared/ui";
+import { Notice } from "@/shared/ui";
 import Pagination from "@/shared/ui/Pagination";
+import QueryError from "@/shared/ui/QueryError";
 
 export default function OrderListView() {
 	const [page, setPage] = useState(0);
@@ -14,8 +15,8 @@ export default function OrderListView() {
 	if (orders.isPending) {
 		return <Notice>불러오는 중</Notice>;
 	}
-	if (orders.isError) {
-		return <ErrorMessage error={orders.error} />;
+	if (!orders.data) {
+		return <QueryError error={orders.error} onRetry={orders.refetch} />;
 	}
 	return (
 		<div className="flex flex-col gap-6">

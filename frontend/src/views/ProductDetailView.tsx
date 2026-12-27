@@ -4,7 +4,8 @@ import { useProduct } from "@/entities/product";
 import QueuePanel from "@/widgets/QueuePanel";
 import { formatDateTime, formatDuration, formatPrice } from "@/shared/lib/format";
 import { useRemainingSeconds } from "@/shared/lib/useRemainingSeconds";
-import { ErrorMessage, Notice } from "@/shared/ui";
+import { Notice } from "@/shared/ui";
+import QueryError from "@/shared/ui/QueryError";
 
 function OpenTimer({ openAt }: { openAt: string }) {
 	const seconds = useRemainingSeconds(openAt);
@@ -22,7 +23,7 @@ export default function ProductDetailView({ productId }: { productId: number }) 
 		return <Notice>불러오는 중</Notice>;
 	}
 	if (!product.data) {
-		return <ErrorMessage error={product.error} />;
+		return <QueryError error={product.error} onRetry={product.refetch} />;
 	}
 	const { name, description, price, maxPerOrder, openAt, totalQuantity, remainingQuantity } = product.data;
 	return (
@@ -32,7 +33,11 @@ export default function ProductDetailView({ productId }: { productId: number }) 
 			<p className="text-xl">{formatPrice(price)}</p>
 			<OpenTimer openAt={openAt} />
 			<p>
-				{remainingQuantity === 0 ? "품절" : `${totalQuantity}개 중 ${remainingQuantity}개 남음`} · 한 번에 {maxPerOrder}
+				{remainingQuantity === 0 ? (
+					<strong className="text-red-700">품절</strong>
+				) : (
+					`${totalQuantity}개 중 ${remainingQuantity}개 남음`
+				)} · 한 번에 {maxPerOrder}
 				개까지
 			</p>
 			<QueuePanel product={product.data} />

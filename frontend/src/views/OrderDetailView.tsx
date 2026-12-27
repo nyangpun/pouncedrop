@@ -4,7 +4,8 @@ import { ORDER_STATUS_LABEL, useOrder } from "@/entities/order";
 import OrderActions from "@/features/order/OrderActions";
 import PaymentForm from "@/features/payment/PaymentForm";
 import { formatDateTime, formatPrice } from "@/shared/lib/format";
-import { ErrorMessage, Notice } from "@/shared/ui";
+import { Notice } from "@/shared/ui";
+import QueryError from "@/shared/ui/QueryError";
 
 export default function OrderDetailView({ orderId }: { orderId: number }) {
 	const detail = useOrder(orderId);
@@ -13,7 +14,7 @@ export default function OrderDetailView({ orderId }: { orderId: number }) {
 		return <Notice>불러오는 중</Notice>;
 	}
 	if (!detail.data) {
-		return <ErrorMessage error={detail.error} />;
+		return <QueryError error={detail.error} onRetry={detail.refetch} />;
 	}
 	const { order, histories } = detail.data;
 	return (

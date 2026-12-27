@@ -59,6 +59,9 @@ export default function OrderForm({ product, queueToken }: { product: Product; q
 				</select>
 			</label>
 			<p>합계 {formatPrice(product.price * quantity)}</p>
+			{max < quantity && (
+				<p className="text-red-700">{max === 0 ? "품절되었습니다." : `${max}개만 남았습니다. 수량을 줄여 주세요.`}</p>
+			)}
 			<ErrorMessage error={order.error} />
 			<Button type="submit" disabled={order.isPending || order.isSuccess || max < quantity}>
 				{order.isPending ? "주문하는 중" : "주문하기"}

@@ -38,7 +38,15 @@ export default function QueuePanel({ product }: { product: Product }) {
 		);
 	}
 
+	if (me.isError) {
+		return <ErrorMessage error={me.error} />;
+	}
+	if (me.isPending || status.isPending) {
+		return <p className="text-gray-600">대기열을 확인하는 중</p>;
+	}
+
 	const queue = status.data;
+	const soldOut = product.remainingQuantity === 0;
 	return (
 		<section aria-live="polite" className="flex flex-col gap-3">
 			{queue?.state === "WAITING" && (
@@ -46,6 +54,11 @@ export default function QueuePanel({ product }: { product: Product }) {
 					<p>
 						내 순번 <strong className="text-2xl">{queue.position}</strong>번 (전체 {queue.waitingCount}명 대기 중)
 					</p>
+					{soldOut && (
+						<p className="text-red-700">
+							지금은 품절입니다. 결제하지 않은 주문이 취소되면 재고가 다시 생길 수 있습니다.
+						</p>
+					)}
 					<p className="text-sm text-gray-600">창을 닫으면 순번이 사라집니다.</p>
 					<Button className="bg-gray-600" disabled={leave.isPending} onClick={() => leave.mutate()}>
 						대기 그만두기
@@ -59,8 +72,8 @@ export default function QueuePanel({ product }: { product: Product }) {
 				</>
 			)}
 			{queue?.state === "NONE" && (
-				<Button disabled={enter.isPending || product.remainingQuantity === 0} onClick={() => enter.mutate()}>
-					{product.remainingQuantity === 0 ? "품절" : "줄 서기"}
+				<Button disabled={enter.isPending || soldOut} onClick={() => enter.mutate()}>
+					{soldOut ? "품절" : enter.isPending ? "줄 서는 중" : "줄 서기"}
 				</Button>
 			)}
 			<ErrorMessage error={enter.error ?? leave.error ?? status.error} />
