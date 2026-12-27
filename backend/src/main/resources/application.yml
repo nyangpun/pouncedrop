@@ -54,6 +54,11 @@ custom:
   order:
     paymentTimeout: 10m
     expirationInterval: 10s
+  queue:
+    capacity: 100
+    entryTtl: 5m
+    heartbeatTimeout: 30s
+    promotionInterval: 1s
   # 개발 프로필에서 만들 관리자 계정
   admin:
     email: ${ADMIN_EMAIL:}

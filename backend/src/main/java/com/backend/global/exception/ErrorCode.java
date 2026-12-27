@@ -16,6 +16,8 @@ public enum ErrorCode {
 	NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 주소를 찾을 수 없습니다."),
 	INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다."),
 
+	SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "잠시 후 다시 시도해 주세요."),
+
 	EMAIL_DUPLICATED(HttpStatus.CONFLICT, "이미 가입된 이메일입니다."),
 	USER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."),
 
@@ -24,6 +26,8 @@ public enum ErrorCode {
 	STOCK_BELOW_SOLD(HttpStatus.CONFLICT, "이미 팔린 수량보다 총 재고를 적게 정할 수 없습니다."),
 	STOCK_CONFLICT(HttpStatus.CONFLICT, "재고가 동시에 변경되었습니다. 다시 시도해 주세요."),
 	OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족합니다."),
+
+	QUEUE_ENTRY_REQUIRED(HttpStatus.FORBIDDEN, "대기열을 통과한 뒤 주문할 수 있습니다."),
 
 	PRODUCT_NOT_OPEN(HttpStatus.FORBIDDEN, "아직 판매가 시작되지 않았습니다."),
 	QUANTITY_EXCEEDED(HttpStatus.BAD_REQUEST, "한 번에 주문할 수 있는 수량을 넘었습니다."),

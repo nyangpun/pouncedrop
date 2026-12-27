@@ -2,11 +2,15 @@ package com.backend.global.exception;
 
 import java.util.stream.Collectors;
 
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.QueryTimeoutException;
+import org.springframework.data.redis.RedisSystemException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -49,6 +53,14 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(ObjectOptimisticLockingFailureException.class)
 	public ResponseEntity<ApiResponse<Void>> handleOptimisticLock(ObjectOptimisticLockingFailureException e) {
 		return toResponse(ErrorCode.STOCK_CONFLICT);
+	}
+
+	/** Redis나 DB에 연결하지 못하거나 응답이 늦은 경우 */
+	@ExceptionHandler({DataAccessResourceFailureException.class, QueryTimeoutException.class,
+		RedisSystemException.class, CannotCreateTransactionException.class})
+	public ResponseEntity<ApiResponse<Void>> handleUnavailable(Exception e) {
+		log.error("저장소에 연결하지 못했습니다", e);
+		return toResponse(ErrorCode.SERVICE_UNAVAILABLE);
 	}
 
 	@ExceptionHandler(Exception.class)

@@ -1,5 +1,6 @@
 package com.backend.domain.product.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class ProductService {
 
 	private final ProductRepository productRepository;
 	private final StockRepository stockRepository;
+	private final ApplicationEventPublisher eventPublisher;
 
 	public PageResponse<ProductResponse> search(String keyword, int page, int size) {
 		return PageResponse.from(productRepository.search(keyword, PageRequest.of(page, size)));
@@ -47,6 +49,7 @@ public class ProductService {
 		Stock stock = findStock(productId);
 		stock.getProduct().update(request.name(), request.description(),
 			request.price(), request.maxPerOrder(), request.openAt());
+		eventPublisher.publishEvent(new ProductOpenTimeChanged(productId, request.openAt()));
 		return toResponse(stock);
 	}
 

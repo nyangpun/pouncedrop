@@ -17,6 +17,7 @@ import com.backend.domain.order.dto.OrderDetailResponse;
 import com.backend.domain.order.dto.OrderResponse;
 import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.service.OrderService;
+import com.backend.domain.order.service.QueuedOrderService;
 import com.backend.global.response.ApiResponse;
 import com.backend.global.response.PageResponse;
 import com.backend.global.security.LoginUser;
@@ -33,14 +34,16 @@ import lombok.RequiredArgsConstructor;
 public class ApiV1OrderController {
 
 	private final OrderService orderService;
+	private final QueuedOrderService queuedOrderService;
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<OrderResponse> place(
 		@AuthenticationPrincipal LoginUser loginUser,
 		@RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9_-]{8,64}") String idempotencyKey,
+		@RequestHeader(name = "X-Queue-Token", required = false) String queueToken,
 		@Valid @RequestBody OrderCreateRequest request) {
-		return ApiResponse.ok(orderService.place(loginUser.getId(), idempotencyKey, request));
+		return ApiResponse.ok(queuedOrderService.place(loginUser.getId(), idempotencyKey, queueToken, request));
 	}
 
 	@GetMapping

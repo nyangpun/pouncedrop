@@ -1,6 +1,7 @@
 package com.backend.domain.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +27,11 @@ import com.backend.domain.order.dto.OrderCreateRequest;
 import com.backend.domain.order.repository.OrderRepository;
 import com.backend.domain.order.service.OrderService;
 import com.backend.domain.product.entity.Product;
+import com.backend.domain.product.repository.ProductRepository;
+import com.backend.domain.queue.service.QueueService;
 import com.backend.domain.user.entity.User;
+import com.backend.global.exception.BusinessException;
+import com.backend.global.exception.ErrorCode;
 import com.backend.global.security.LoginUser;
 import com.backend.support.ConcurrentRunner;
 import com.backend.support.Fixtures;
@@ -44,6 +50,12 @@ class OrderTests extends IntegrationTest {
 	private OrderService orderService;
 
 	@Autowired
+	private QueueService queueService;
+
+	@Autowired
+	private ProductRepository productRepository;
+
+	@Autowired
 	private OrderRepository orderRepository;
 
 	@Autowired
@@ -57,8 +69,15 @@ class OrderTests extends IntegrationTest {
 	}
 
 	private ResultActions order(User user, String key, Long productId, int quantity) throws Exception {
+		String token = "";
+		if (productRepository.existsById(productId)) {
+			queueService.enter(productId, user.getId());
+			queueService.promoteAll();
+			token = Objects.requireNonNullElse(queueService.getStatus(productId, user.getId()).token(), "");
+		}
 		return mvc.perform(post("/api/v1/orders").with(csrf()).with(user(new LoginUser(user)))
 			.header("Idempotency-Key", key)
+			.header("X-Queue-Token", token)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(objectMapper.writeValueAsString(Map.of("productId", productId, "quantity", quantity))));
 	}
@@ -119,8 +138,12 @@ class OrderTests extends IntegrationTest {
 	void orderIsAcceptedOnlyAfterOpenTime() throws Exception {
 		Product product = fixtures.product(10, clock.instant().plus(Duration.ofMinutes(5)));
 
+		// 오픈 전에는 대기열에서 입장하지 못하고, 대기열을 거치지 않아도 주문 서비스가 막는다
 		order(buyer, "key-00000001", product.getId(), 1)
-			.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("PRODUCT_NOT_OPEN"));
+			.andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("QUEUE_ENTRY_REQUIRED"));
+		assertThatThrownBy(() -> orderService.place(buyer.getId(), "key-00000001", new OrderCreateRequest(product.getId(), 1)))
+			.isInstanceOfSatisfying(BusinessException.class,
+				e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_NOT_OPEN));
 		assertThat(fixtures.remaining(product.getId())).isEqualTo(10);
 
 		clock.advance(Duration.ofMinutes(5));
@@ -137,7 +160,7 @@ class OrderTests extends IntegrationTest {
 			.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("QUANTITY_EXCEEDED"));
 		order(buyer, "key-00000001", product.getId(), 4)
 			.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("OUT_OF_STOCK"));
-		order(buyer, "key-00000001", Long.MAX_VALUE, 1).andExpect(status().isNotFound());
+		order(buyer, "key-00000001", Long.MAX_VALUE, 1).andExpect(status().isForbidden());
 		mvc.perform(post("/api/v1/orders").with(csrf()).with(user(new LoginUser(buyer)))
 			.contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
 

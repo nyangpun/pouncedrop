@@ -49,7 +49,7 @@ public class OrderService {
 		}
 	}
 
-	private Optional<OrderResponse> findExisting(Long userId, String idempotencyKey, OrderCreateRequest request) {
+	public Optional<OrderResponse> findExisting(Long userId, String idempotencyKey, OrderCreateRequest request) {
 		return orderRepository.findMineByIdempotencyKey(userId, idempotencyKey)
 			.map(order -> {
 				if (!order.productId().equals(request.productId()) || order.quantity() != request.quantity()) {
