@@ -21,6 +21,7 @@ import com.backend.domain.order.dto.OrderResponse;
 import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.service.OrderService;
 import com.backend.domain.order.service.QueuedOrderService;
+import com.backend.domain.product.service.ProductService;
 import com.backend.domain.queue.service.QueueService;
 
 /** 주문 저장 앞뒤의 정확한 순간에 Redis가 멈추는 상황은 컨테이너로 만들기 어려워 mock으로 확인한다. */
@@ -28,7 +29,8 @@ class QueueReleaseFailureTests {
 
 	private final OrderService orderService = mock(OrderService.class);
 	private final QueueService queueService = mock(QueueService.class);
-	private final QueuedOrderService queuedOrderService = new QueuedOrderService(orderService, queueService);
+	private final QueuedOrderService queuedOrderService = new QueuedOrderService(orderService, queueService,
+		mock(ProductService.class));
 	private final OrderCreateRequest request = new OrderCreateRequest(1L, 1);
 
 	@Test

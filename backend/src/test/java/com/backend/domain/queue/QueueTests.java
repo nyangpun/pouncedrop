@@ -176,6 +176,25 @@ class QueueTests extends IntegrationTest {
 	}
 
 	@Test
+	void soldOutBuyerReleasesPlaceButPartialShortageKeepsIt() {
+		Long productId = fixtures.openProduct(1).getId();
+		Long buyer = fixtures.user().getId();
+		queueService.enter(productId, buyer);
+		queueService.promoteAll();
+		String token = queueService.getStatus(productId, buyer).token();
+
+		// 1개 남았는데 2개를 주문한 사람은 수량을 줄여 다시 시도할 수 있다
+		assertThatThrownBy(() -> queuedOrderService.place(buyer, "key-00000001", token, new OrderCreateRequest(productId, 2)))
+			.isInstanceOf(BusinessException.class);
+		assertThat(queueService.getStatus(productId, buyer).state()).isEqualTo(ENTERED);
+
+		productService.changeStock(productId, 0);
+		assertThatThrownBy(() -> queuedOrderService.place(buyer, "key-00000001", token, new OrderCreateRequest(productId, 1)))
+			.isInstanceOf(BusinessException.class);
+		assertThat(queueService.getStatus(productId, buyer).state()).isEqualTo(NONE);
+	}
+
+	@Test
 	void queueApiRequiresLoginAndExistingProduct() throws Exception {
 		Long productId = fixtures.openProduct(1).getId();
 		mvc.perform(post("/api/v1/products/" + productId + "/queue").with(csrf())).andExpect(status().isUnauthorized());

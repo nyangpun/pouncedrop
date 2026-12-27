@@ -1,0 +1,50 @@
+# 부하 테스트 전용. 호스트 포트와 볼륨이 없어 개발용 DB와 섞이지 않고, 끝나면 모두 사라진다
+name: pouncedrop-load
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: load
+      POSTGRES_USER: load
+      POSTGRES_PASSWORD: load
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U load -d load"]
+      interval: 1s
+      retries: 30
+
+  redis:
+    image: redis:7.4
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      retries: 30
+
+  app:
+    image: pouncedrop-backend:local
+    build: ../backend
+    cpus: 4
+    mem_limit: 2g
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/load
+      DB_USERNAME: load
+      DB_PASSWORD: load
+      REDIS_HOST: redis
+      FRONT_URL: http://localhost:3000
+      # k6가 HTTP로 접속하므로 Secure 쿠키를 끈다
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
+      CUSTOM_QUEUE_CAPACITY: ${CAPACITY:-100}
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  k6:
+    image: grafana/k6:1.4.2
+    profiles: [k6]
+    command: run --quiet --no-color /purchase.js
+    volumes:
+      - ./purchase.js:/purchase.js:ro
+    environment:
+      USERS: ${USERS:-1000}
+      OPEN_AT: ${OPEN_AT:-}

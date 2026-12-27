@@ -4,5 +4,5 @@ root = true
 charset = utf-8
 insert_final_newline = true
 
-[*.{java,kts,ts,tsx}]
+[*.{java,kts,ts,tsx,js,sh}]
 indent_style = tab
