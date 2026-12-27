@@ -22,7 +22,10 @@ public enum ErrorCode {
 	PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "상품을 찾을 수 없습니다."),
 	PRODUCT_HAS_ORDERS(HttpStatus.CONFLICT, "주문이 있는 상품은 삭제할 수 없습니다."),
 	STOCK_BELOW_SOLD(HttpStatus.CONFLICT, "이미 팔린 수량보다 총 재고를 적게 정할 수 없습니다."),
-	STOCK_CONFLICT(HttpStatus.CONFLICT, "재고가 동시에 변경되었습니다. 다시 시도해 주세요.");
+	STOCK_CONFLICT(HttpStatus.CONFLICT, "재고가 동시에 변경되었습니다. 다시 시도해 주세요."),
+	OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족합니다."),
+
+	INVALID_ORDER_STATUS(HttpStatus.CONFLICT, "지금 주문 상태에서는 할 수 없는 요청입니다.");
 
 	private final HttpStatus status;
 	private final String message;

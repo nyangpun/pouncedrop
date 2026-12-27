@@ -42,6 +42,13 @@ public class Stock {
 		this.quantity = totalQuantity;
 	}
 
+	public void decrease(int amount) {
+		if (quantity < amount) {
+			throw new BusinessException(ErrorCode.OUT_OF_STOCK);
+		}
+		this.quantity -= amount;
+	}
+
 	/** 총 재고를 바꾼다. 이미 팔린 수량은 그대로 두고 남은 수량만 조정한다. */
 	public void changeTotal(int newTotal) {
 		int sold = totalQuantity - quantity;
