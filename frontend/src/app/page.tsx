@@ -1,3 +1,5 @@
-export default function App() {
-  return <h1>hello</h1>;
+import ProductListView from "@/views/ProductListView";
+
+export default function Page() {
+	return <ProductListView />;
 }

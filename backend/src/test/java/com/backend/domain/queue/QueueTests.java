@@ -136,11 +136,11 @@ class QueueTests extends IntegrationTest {
 
 	@Test
 	void peopleWhoStoppedPollingAreSkipped() {
-		Long productId = fixtures.product(10, clock.instant().plus(Duration.ofMinutes(1))).getId();
+		Long productId = fixtures.product(10, clock.instant().plus(Duration.ofMinutes(2))).getId();
 		queueService.enter(productId, 1L);
 		queueService.enter(productId, 2L);
 
-		clock.advance(Duration.ofMinutes(1));
+		clock.advance(Duration.ofMinutes(2));
 		queueService.getStatus(productId, 2L);
 		queueService.promoteAll();
 

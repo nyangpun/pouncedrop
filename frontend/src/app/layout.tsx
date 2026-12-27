@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
+import Header from "@/widgets/Header";
 import "./globals.css";
-import Header from "./components/layout/Header";
+import Providers from "./providers";
 
 export const metadata: Metadata = {
-  title: "스타터 키트",
-  description: "Next.js + Spring Boot",
+	title: "PounceDrop",
+	description: "게임 굿즈 한정판 선주문",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="ko">
-      <body>
-        <Header />
-        <main className="pt-20">{children}</main>
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+	return (
+		<html lang="ko">
+			<body>
+				<Providers>
+					<Header />
+					<main className="mx-auto max-w-4xl px-4 py-8">{children}</main>
+				</Providers>
+			</body>
+		</html>
+	);
 }
