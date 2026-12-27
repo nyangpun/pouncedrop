@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.repository.OrderRepository;
+import com.backend.domain.payment.entity.PaymentStatus;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +31,7 @@ public class OrderExpirationService {
 	public int expireOverdue() {
 		int expired = 0;
 		List<Long> orderIds = orderRepository.findOverdueIds(
-			OrderStatus.PENDING_PAYMENT, clock.instant(), Limit.of(BATCH_SIZE));
+			OrderStatus.PENDING_PAYMENT, clock.instant(), PaymentStatus.UNSETTLED, Limit.of(BATCH_SIZE));
 		for (Long orderId : orderIds) {
 			try {
 				if (orderExpirer.expire(orderId)) {

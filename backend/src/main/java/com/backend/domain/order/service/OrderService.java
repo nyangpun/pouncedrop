@@ -1,6 +1,5 @@
 package com.backend.domain.order.service;
 
-import java.time.Clock;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,6 +14,10 @@ import com.backend.domain.order.entity.Order;
 import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.repository.OrderRepository;
 import com.backend.domain.order.repository.OrderStatusHistoryRepository;
+import com.backend.domain.payment.entity.PaymentStatus;
+import com.backend.domain.payment.entity.RefundStatus;
+import com.backend.domain.payment.repository.PaymentRepository;
+import com.backend.domain.payment.repository.RefundRepository;
 import com.backend.global.exception.BusinessException;
 import com.backend.global.exception.ErrorCode;
 import com.backend.global.response.PageResponse;
@@ -30,7 +33,8 @@ public class OrderService {
 	private final OrderStatusChanger statusChanger;
 	private final OrderRepository orderRepository;
 	private final OrderStatusHistoryRepository historyRepository;
-	private final Clock clock;
+	private final PaymentRepository paymentRepository;
+	private final RefundRepository refundRepository;
 
 	/**
 	 * 같은 회원이 같은 멱등키로 다시 요청하면 처음 만든 주문을 돌려준다.
@@ -83,22 +87,19 @@ public class OrderService {
 		if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
 			throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
 		}
-		statusChanger.change(order, OrderStatus.CANCELLED, "사용자 취소");
-	}
-
-	/** 결제 기한 안에 있는 주문만 결제 완료로 바꾼다. */
-	@Transactional
-	public void markPaid(Long orderId) {
-		Order order = lock(orderId);
-		if (order.isOverdue(clock.instant())) {
-			throw new BusinessException(ErrorCode.PAYMENT_DEADLINE_PASSED);
+		if (paymentRepository.existsByOrderIdAndStatusIn(orderId, PaymentStatus.UNSETTLED)) {
+			throw new BusinessException(ErrorCode.PAYMENT_IN_PROGRESS);
 		}
-		statusChanger.change(order, OrderStatus.PAID, "결제 완료");
+		statusChanger.change(order, OrderStatus.CANCELLED, "사용자 취소");
 	}
 
 	@Transactional
 	public void ship(Long orderId) {
-		statusChanger.change(lock(orderId), OrderStatus.SHIPPING, "배송 시작");
+		Order order = lock(orderId);
+		if (refundRepository.existsByPaymentOrderIdAndStatus(orderId, RefundStatus.REQUESTED)) {
+			throw new BusinessException(ErrorCode.REFUND_IN_PROGRESS);
+		}
+		statusChanger.change(order, OrderStatus.SHIPPING, "배송 시작");
 	}
 
 	@Transactional

@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.backend.domain.order.entity.Order;
 import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.repository.OrderRepository;
+import com.backend.domain.payment.entity.PaymentStatus;
+import com.backend.domain.payment.repository.PaymentRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -17,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 public class OrderExpirer {
 
 	private final OrderRepository orderRepository;
+	private final PaymentRepository paymentRepository;
 	private final OrderStatusChanger statusChanger;
 	private final Clock clock;
 
@@ -25,6 +28,10 @@ public class OrderExpirer {
 	public boolean expire(Long orderId) {
 		Order order = orderRepository.findForUpdate(orderId).orElse(null);
 		if (order == null || order.getStatus() != OrderStatus.PENDING_PAYMENT || !order.isOverdue(clock.instant())) {
+			return false;
+		}
+		// 기한 안에 시작한 결제는 결과가 정해질 때까지 기다린다. 승인된 주문을 만료시키지 않기 위해서다
+		if (paymentRepository.existsByOrderIdAndStatusIn(orderId, PaymentStatus.UNSETTLED)) {
 			return false;
 		}
 		statusChanger.change(order, OrderStatus.EXPIRED, "결제 기한 초과");

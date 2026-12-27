@@ -33,6 +33,8 @@ public enum ErrorCode {
 	QUANTITY_EXCEEDED(HttpStatus.BAD_REQUEST, "한 번에 주문할 수 있는 수량을 넘었습니다."),
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
 	IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "이미 다른 요청에 사용한 멱등키입니다."),
+	PAYMENT_IN_PROGRESS(HttpStatus.CONFLICT, "처리 중인 결제가 있습니다. 잠시 후 확인해 주세요."),
+	REFUND_IN_PROGRESS(HttpStatus.CONFLICT, "환불이 진행 중인 주문입니다."),
 	PAYMENT_DEADLINE_PASSED(HttpStatus.CONFLICT, "결제 기한이 지난 주문입니다."),
 	INVALID_ORDER_STATUS(HttpStatus.CONFLICT, "지금 주문 상태에서는 할 수 없는 요청입니다.");
 

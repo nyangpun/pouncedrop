@@ -7,8 +7,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
+
+import com.backend.domain.payment.gateway.PaymentGateway;
 
 /**
  * PostgreSQL, Redis 컨테이너를 JVM마다 한 번만 띄워 모든 통합 테스트가 공유한다.
@@ -28,6 +31,10 @@ public abstract class IntegrationTest {
 
 	@Autowired
 	protected TestClock clock;
+
+	// 외부로 나가는 호출. 실제 모의 구현으로 동작하면서 호출 여부를 확인할 수 있다
+	@MockitoSpyBean
+	protected PaymentGateway paymentGateway;
 
 	@BeforeEach
 	void resetClock() {

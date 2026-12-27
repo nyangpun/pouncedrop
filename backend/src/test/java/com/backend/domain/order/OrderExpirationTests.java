@@ -24,6 +24,10 @@ import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.service.OrderExpirationService;
 import com.backend.domain.order.service.OrderExpirer;
 import com.backend.domain.order.service.OrderService;
+import com.backend.domain.payment.dto.PaymentResponse;
+import com.backend.domain.payment.gateway.MockPaymentGateway;
+import com.backend.domain.payment.service.PaymentService;
+import com.backend.domain.payment.service.PaymentTransactions;
 import com.backend.domain.product.entity.Product;
 import com.backend.domain.user.entity.User;
 import com.backend.global.exception.BusinessException;
@@ -42,6 +46,12 @@ class OrderExpirationTests extends IntegrationTest {
 	private OrderExpirationService expirationService;
 
 	@Autowired
+	private PaymentService paymentService;
+
+	@Autowired
+	private PaymentTransactions paymentTransactions;
+
+	@Autowired
 	private OrderExpirer orderExpirer;
 
 	@Autowired
@@ -55,6 +65,10 @@ class OrderExpirationTests extends IntegrationTest {
 	@BeforeEach
 	void setUp() {
 		buyer = fixtures.user();
+	}
+
+	private PaymentResponse pay(Long orderId) {
+		return paymentService.pay(buyer.getId(), orderId, UUID.randomUUID().toString(), MockPaymentGateway.APPROVE);
 	}
 
 	private Long order(Product product) {
@@ -71,7 +85,7 @@ class OrderExpirationTests extends IntegrationTest {
 		Product product = fixtures.openProduct(5);
 		Long overdue = order(product);
 		Long paid = order(product);
-		orderService.markPaid(paid);
+		pay(paid);
 
 		clock.advance(PAYMENT_TIMEOUT.minusSeconds(5));
 		Long recent = order(product);
@@ -95,7 +109,7 @@ class OrderExpirationTests extends IntegrationTest {
 		Long orderId = order(fixtures.openProduct(1));
 		clock.advance(PAYMENT_TIMEOUT);
 
-		assertThatThrownBy(() -> orderService.markPaid(orderId)).isInstanceOf(BusinessException.class);
+		assertThatThrownBy(() -> pay(orderId)).isInstanceOf(BusinessException.class);
 		assertThat(detail(orderId).order().status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
 	}
 
@@ -119,7 +133,7 @@ class OrderExpirationTests extends IntegrationTest {
 
 		try (var executor = Executors.newSingleThreadExecutor()) {
 			Future<Boolean> expiration = new TransactionTemplate(transactionManager).execute(status -> {
-				orderService.markPaid(orderId);
+				paymentTransactions.start(buyer.getId(), orderId, UUID.randomUUID().toString());
 				clock.advance(PAYMENT_TIMEOUT);
 				Future<Boolean> future = executor.submit(() -> orderExpirer.expire(orderId));
 				assertThatThrownBy(() -> future.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
@@ -128,7 +142,7 @@ class OrderExpirationTests extends IntegrationTest {
 			assertThat(expiration.get(5, TimeUnit.SECONDS)).isFalse();
 		}
 
-		assertThat(detail(orderId).order().status()).isEqualTo(OrderStatus.PAID);
+		assertThat(detail(orderId).order().status()).isEqualTo(OrderStatus.PENDING_PAYMENT);
 		assertThat(fixtures.remaining(product.getId())).isEqualTo(4);
 	}
 
@@ -147,7 +161,7 @@ class OrderExpirationTests extends IntegrationTest {
 			Long orderId = orderIds.get(i % 40);
 			Thread.sleep(i / 4);
 			if (i % 2 == (i / 40) % 2) {
-				orderService.markPaid(orderId);
+				pay(orderId);
 			} else {
 				orderExpirer.expire(orderId);
 			}

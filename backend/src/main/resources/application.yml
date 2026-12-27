@@ -54,6 +54,9 @@ custom:
   order:
     paymentTimeout: 10m
     expirationInterval: 10s
+  payment:
+    reconcileAfter: 30s
+    reconcileInterval: 10s
   queue:
     capacity: 100
     entryTtl: 5m

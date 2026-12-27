@@ -10,3 +10,4 @@
 | 주문 행의 비관적 락 (`findForUpdate`의 `@Lock`) | `OrderExpirationTests.schedulersOnSeveralServersRestoreStockOnce` | 재고 20개여야 하는데 69개 (여러 번 복구됨) |
 | 위와 같음 | `OrderExpirationTests.expirationWaitsForPaymentInProgress` | 진행 중인 결제를 기다리지 않고 만료 처리됨 |
 | 입장 정원 계산에서 이미 입장한 인원 빼기 (`queue-promote.lua`) | `QueueTests.concurrentPromotionsNeverExceedCapacity` | 정원 100명을 넘겨 입장시킴 |
+| 결과 미확정 결제가 있으면 새 결제를 막는 검사 (`PaymentTransactions.start`) | `PaymentTests.concurrentRequestsWithDifferentKeysChargeOnce` | 멱등키가 다른 동시 요청이 PG에 여러 번 승인을 요청함 |
