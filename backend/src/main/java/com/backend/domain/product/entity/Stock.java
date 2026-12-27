@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,6 +36,11 @@ public class Stock {
 	// 지금 팔 수 있는 수량
 	@Column(nullable = false)
 	private int quantity;
+
+	// 읽은 뒤 다른 트랜잭션이 먼저 바꿨으면 UPDATE가 0건이 되어 충돌로 처리된다
+	@Version
+	@Column(nullable = false)
+	private long version;
 
 	public Stock(Product product, int totalQuantity) {
 		this.product = product;
