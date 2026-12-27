@@ -80,8 +80,8 @@ class LockComparisonTests extends IntegrationTest {
 	private void insertOrder(long productId, long userId) {
 		jdbc.update("""
 			insert into orders (user_id, product_id, quantity, unit_price, total_amount, status,
-				payment_deadline, created_at, updated_at)
-			values (?, ?, 1, 10000, 10000, 'PENDING_PAYMENT', now(), now(), now())
+				idempotency_key, payment_deadline, created_at, updated_at)
+			values (?, ?, 1, 10000, 10000, 'PENDING_PAYMENT', gen_random_uuid()::text, now(), now(), now())
 			""", userId, productId);
 	}
 

@@ -1,0 +1,9 @@
+# 원복 검증
+
+핵심 동작의 안전장치를 일부러 빼고, 테스트가 실제로 실패하는지 확인한 기록이다. 모두 확인 후 원래 코드로 되돌렸다.
+
+| 뺀 것 | 실패한 테스트 | 결과 |
+|---|---|---|
+| `Stock`의 `@Version` | `OversellTests.concurrentOrdersSellExactlyTheStock` | 재고 100개에 주문 500건 (초과 판매) |
+| `orders(user_id, idempotency_key)` 유니크 제약 | `OrderTests.concurrentRequestsWithSameKeyCreateOneOrder` | 같은 멱등키로 주문이 여러 건 생김 |
+| 재고 복구 쿼리의 `version + 1` | `OrderTests.ordersAndCancelsTogetherKeepStockConsistent` | 남은 재고 70개여야 하는데 46개 (차감이 복구를 덮어씀) |

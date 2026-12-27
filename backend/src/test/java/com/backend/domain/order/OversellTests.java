@@ -8,6 +8,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.backend.domain.order.dto.OrderCreateRequest;
 import com.backend.domain.order.repository.OrderRepository;
 import com.backend.domain.order.service.OrderService;
 import com.backend.domain.product.entity.Product;
@@ -37,7 +38,7 @@ class OversellTests extends IntegrationTest {
 		List<User> users = fixtures.users(REQUESTS);
 
 		var result = ConcurrentRunner.run(REQUESTS, 32,
-			i -> orderService.place(users.get(i).getId(), product.getId(), 1));
+			i -> orderService.place(users.get(i).getId(), "order-key", new OrderCreateRequest(product.getId(), 1)));
 
 		assertThat(orderRepository.countByProductId(product.getId())).isEqualTo(STOCK);
 		assertThat(fixtures.remaining(product.getId())).isZero();

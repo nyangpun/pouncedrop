@@ -25,6 +25,10 @@ public enum ErrorCode {
 	STOCK_CONFLICT(HttpStatus.CONFLICT, "재고가 동시에 변경되었습니다. 다시 시도해 주세요."),
 	OUT_OF_STOCK(HttpStatus.CONFLICT, "재고가 부족합니다."),
 
+	PRODUCT_NOT_OPEN(HttpStatus.FORBIDDEN, "아직 판매가 시작되지 않았습니다."),
+	QUANTITY_EXCEEDED(HttpStatus.BAD_REQUEST, "한 번에 주문할 수 있는 수량을 넘었습니다."),
+	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
+	IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "이미 다른 요청에 사용한 멱등키입니다."),
 	INVALID_ORDER_STATUS(HttpStatus.CONFLICT, "지금 주문 상태에서는 할 수 없는 요청입니다.");
 
 	private final HttpStatus status;

@@ -51,6 +51,8 @@ spring:
       hibernate:
         default_batch_fetch_size: 100
 custom:
+  order:
+    paymentTimeout: 10m
   # 개발 프로필에서 만들 관리자 계정
   admin:
     email: ${ADMIN_EMAIL:}

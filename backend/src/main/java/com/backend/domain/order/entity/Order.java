@@ -20,6 +20,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,7 +28,9 @@ import lombok.NoArgsConstructor;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "orders", indexes = @Index(name = "idx_orders_status_deadline", columnList = "status, payment_deadline"))
+@Table(name = "orders",
+	uniqueConstraints = @UniqueConstraint(name = "uk_orders_idempotency", columnNames = {"user_id", "idempotency_key"}),
+	indexes = @Index(name = "idx_orders_status_deadline", columnList = "status, payment_deadline"))
 public class Order extends BaseTimeEntity {
 
 	@Id
@@ -56,17 +59,26 @@ public class Order extends BaseTimeEntity {
 	@Column(nullable = false, length = 20)
 	private OrderStatus status;
 
+	// 주문 버튼을 두 번 누르거나 재전송해도 주문이 하나만 생기게 한다
+	@Column(nullable = false, updatable = false, length = 64)
+	private String idempotencyKey;
+
 	@Column(nullable = false, updatable = false)
 	private Instant paymentDeadline;
 
-	public Order(User user, Product product, int quantity, Instant paymentDeadline) {
+	public Order(User user, Product product, int quantity, String idempotencyKey, Instant paymentDeadline) {
 		this.user = user;
 		this.product = product;
 		this.quantity = quantity;
 		this.unitPrice = product.getPrice();
 		this.totalAmount = Math.multiplyExact(product.getPrice(), quantity);
 		this.status = OrderStatus.PENDING_PAYMENT;
+		this.idempotencyKey = idempotencyKey;
 		this.paymentDeadline = paymentDeadline;
+	}
+
+	public boolean isOwnedBy(Long userId) {
+		return user.getId().equals(userId);
 	}
 
 	public void changeStatus(OrderStatus target) {

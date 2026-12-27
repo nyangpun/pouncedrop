@@ -1,5 +1,7 @@
 package com.backend.support;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -14,7 +16,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(Fixtures.class)
+@Import({Fixtures.class, TestClock.Config.class})
 @ActiveProfiles("test")
 public abstract class IntegrationTest {
 
@@ -23,6 +25,14 @@ public abstract class IntegrationTest {
 
 	@ServiceConnection(name = "redis")
 	static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
+
+	@Autowired
+	protected TestClock clock;
+
+	@BeforeEach
+	void resetClock() {
+		clock.reset();
+	}
 
 	static {
 		POSTGRES.start();
