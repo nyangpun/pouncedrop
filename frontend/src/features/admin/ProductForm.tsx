@@ -35,6 +35,7 @@ export default function ProductForm({ product, onSaved }: Props) {
 					description: String(data.get("description")),
 					price: Number(data.get("price")),
 					maxPerOrder: Number(data.get("maxPerOrder")),
+					maxPerUser: Number(data.get("maxPerUser")),
 					openAt: fromKoreanInput(String(data.get("openAt"))),
 					...(product ? {} : { totalQuantity: Number(data.get("totalQuantity")) }),
 				});
@@ -59,6 +60,15 @@ export default function ProductForm({ product, onSaved }: Props) {
 				min={1}
 				max={100}
 				defaultValue={product?.maxPerOrder ?? 1}
+				required
+			/>
+			<Field
+				label="한 사람이 살 수 있는 수량"
+				name="maxPerUser"
+				type="number"
+				min={1}
+				max={1_000_000}
+				defaultValue={product?.maxPerUser ?? 1}
 				required
 			/>
 			<Field

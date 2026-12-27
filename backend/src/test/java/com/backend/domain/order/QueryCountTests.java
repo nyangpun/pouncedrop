@@ -79,7 +79,7 @@ class QueryCountTests extends IntegrationTest {
 	void singleRequestsUseFixedNumberOfQueries() throws Exception {
 		Product product = fixtures.openProduct(5);
 		assertThat(count("상품 상세", () -> productService.get(product.getId()))).isEqualTo(1);
-		assertThat(count("주문 생성", () -> order(product))).isEqualTo(5);
+		assertThat(count("주문 생성", () -> order(product))).isEqualTo(6);
 
 		Long orderId = order(product);
 		assertThat(count("주문 상세", () -> orderService.getMine(buyer, orderId))).isEqualTo(2);

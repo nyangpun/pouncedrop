@@ -44,8 +44,8 @@ public class ProductQueryRepositoryImpl implements ProductQueryRepository {
 
 	private JPAQuery<ProductResponse> selectWithStock() {
 		ConstructorExpression<ProductResponse> projection = Projections.constructor(ProductResponse.class,
-			product.id, product.name, product.description, product.price, product.maxPerOrder, product.openAt,
-			stock.totalQuantity, stock.quantity);
+			product.id, product.name, product.description, product.price, product.maxPerOrder,
+			product.maxPerUser, product.openAt, stock.totalQuantity, stock.quantity);
 		return queryFactory.select(projection).from(stock).join(stock.product, product);
 	}
 

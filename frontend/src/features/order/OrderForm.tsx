@@ -31,7 +31,7 @@ export default function OrderForm({ product, queueToken }: { product: Product; q
 		},
 	});
 
-	const max = Math.min(product.maxPerOrder, product.remainingQuantity);
+	const max = Math.min(product.maxPerOrder, product.maxPerUser, product.remainingQuantity);
 
 	return (
 		<form

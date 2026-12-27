@@ -47,7 +47,16 @@ public class Fixtures {
 	}
 
 	public Product product(int stock, Instant openAt) {
-		Product product = productRepository.save(new Product("상품 " + UUID.randomUUID(), "설명", PRICE, 5, openAt));
+		return product(stock, openAt, 1_000_000);
+	}
+
+	public Product limitedProduct(int stock, int maxPerUser) {
+		return product(stock, Instant.now().minusSeconds(60), maxPerUser);
+	}
+
+	private Product product(int stock, Instant openAt, int maxPerUser) {
+		Product product = productRepository.save(
+			new Product("상품 " + UUID.randomUUID(), "설명", PRICE, 5, maxPerUser, openAt));
 		stockRepository.save(new Stock(product, stock));
 		return product;
 	}

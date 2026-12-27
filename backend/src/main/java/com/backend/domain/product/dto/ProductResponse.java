@@ -8,6 +8,7 @@ public record ProductResponse(
 	String description,
 	long price,
 	int maxPerOrder,
+	int maxPerUser,
 	Instant openAt,
 	int totalQuantity,
 	int remainingQuantity

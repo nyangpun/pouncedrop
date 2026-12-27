@@ -60,8 +60,8 @@ public class BaseInitData implements ApplicationRunner {
 		}
 		Instant now = clock.instant();
 		productService.create(new ProductCreateRequest("고양이 용사 아크릴 스탠드", "초회 한정 100개",
-			15_000L, 2, now, 100));
+			15_000L, 2, 2, now, 100));
 		productService.create(new ProductCreateRequest("픽셀 던전 OST LP", "넘버링 한정반",
-			49_000L, 1, now.plus(Duration.ofMinutes(10)), 30));
+			49_000L, 1, 1, now.plus(Duration.ofMinutes(10)), 30));
 	}
 }

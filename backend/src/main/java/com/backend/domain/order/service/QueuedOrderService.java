@@ -42,16 +42,20 @@ public class QueuedOrderService {
 			releaseEntry(userId, request.productId());
 			return order;
 		} catch (BusinessException e) {
-			if (e.getErrorCode() == ErrorCode.OUT_OF_STOCK && isSoldOut(request.productId())) {
+			if (cannotBuyAnymore(e.getErrorCode(), request)) {
 				releaseEntry(userId, request.productId());
 			}
 			throw e;
 		}
 	}
 
-	// 다 팔렸으면 자리를 비워 뒷사람이 바로 결과를 알게 한다. 수량이 모자랄 뿐이면 줄여서 다시 주문할 수 있다
-	private boolean isSoldOut(Long productId) {
-		return productService.get(productId).remainingQuantity() == 0;
+	// 더 살 수 없으면 자리를 비워 뒷사람을 들인다. 수량을 줄여서 살 수 있으면 자리를 남겨 둔다
+	private boolean cannotBuyAnymore(ErrorCode reason, OrderCreateRequest request) {
+		return switch (reason) {
+			case OUT_OF_STOCK -> productService.get(request.productId()).remainingQuantity() == 0;
+			case PURCHASE_LIMIT_EXCEEDED -> request.quantity() == 1;
+			default -> false;
+		};
 	}
 
 	// 자리를 못 비워도 입장 시간이 지나면 비워진다. 이미 정해진 주문 결과를 바꾸지 않는다

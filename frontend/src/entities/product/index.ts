@@ -7,6 +7,7 @@ export type Product = {
 	description: string;
 	price: number;
 	maxPerOrder: number;
+	maxPerUser: number;
 	openAt: string;
 	totalQuantity: number;
 	remainingQuantity: number;

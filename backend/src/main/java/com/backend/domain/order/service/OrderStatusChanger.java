@@ -36,7 +36,7 @@ public class OrderStatusChanger {
 		order.changeStatus(target);
 		historyRepository.save(new OrderStatusHistory(order, from, target, reason, clock.instant()));
 
-		if (target == OrderStatus.CANCELLED || target == OrderStatus.EXPIRED) {
+		if (OrderStatus.RELEASED.contains(target)) {
 			stockRepository.restore(order.getProduct().getId(), order.getQuantity());
 		}
 	}

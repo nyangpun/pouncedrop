@@ -21,8 +21,8 @@ create extension pgcrypto;
 insert into users (created_at, updated_at, provider, provider_id, email, password, nickname, role)
 select now(), now(), 'LOCAL', 'load' || g || '@example.com', 'load' || g || '@example.com', p.hash, '부하' || g, 'USER'
 from generate_series(1, $USERS) g, (select crypt('load-test-password', gen_salt('bf', 10)) as hash) p;
-insert into product (created_at, updated_at, name, description, price, max_per_order, open_at)
-values (now(), now(), '부하 테스트 상품', '', 1000, 1, to_timestamp($OPEN_AT));
+insert into product (created_at, updated_at, name, description, price, max_per_order, max_per_user, open_at)
+values (now(), now(), '부하 테스트 상품', '', 1000, 1, 1, to_timestamp($OPEN_AT));
 insert into stock (product_id, total_quantity, quantity, version) values (1, $STOCK, $STOCK, 0);
 SQL
 

@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.backend.domain.order.dto.OrderCreateRequest;
 import com.backend.domain.order.dto.OrderResponse;
 import com.backend.domain.order.entity.Order;
+import com.backend.domain.order.entity.OrderStatus;
 import com.backend.domain.order.repository.OrderRepository;
 import com.backend.domain.product.entity.Product;
 import com.backend.domain.product.entity.Stock;
@@ -51,6 +52,11 @@ public class OrderPlacer {
 		}
 		if (request.quantity() > product.getMaxPerOrder()) {
 			throw new BusinessException(ErrorCode.QUANTITY_EXCEEDED);
+		}
+		// 반드시 재고를 읽은 뒤에 센다. 센 다음에 끝난 같은 상품의 주문은 재고 version 충돌로 드러나 처음부터 다시 센다
+		long purchased = orderRepository.sumPurchased(userId, product.getId(), OrderStatus.RELEASED);
+		if (purchased + request.quantity() > product.getMaxPerUser()) {
+			throw new BusinessException(ErrorCode.PURCHASE_LIMIT_EXCEEDED);
 		}
 		stock.decrease(request.quantity());
 

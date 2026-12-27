@@ -31,6 +31,7 @@ public enum ErrorCode {
 
 	PRODUCT_NOT_OPEN(HttpStatus.FORBIDDEN, "아직 판매가 시작되지 않았습니다."),
 	QUANTITY_EXCEEDED(HttpStatus.BAD_REQUEST, "한 번에 주문할 수 있는 수량을 넘었습니다."),
+	PURCHASE_LIMIT_EXCEEDED(HttpStatus.CONFLICT, "한 사람이 살 수 있는 수량을 넘었습니다."),
 	ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."),
 	IDEMPOTENCY_KEY_REUSED(HttpStatus.CONFLICT, "이미 다른 요청에 사용한 멱등키입니다."),
 	PAYMENT_IN_PROGRESS(HttpStatus.CONFLICT, "처리 중인 결제가 있습니다. 잠시 후 확인해 주세요."),

@@ -40,7 +40,7 @@ public class ProductService {
 	@Transactional
 	public ProductResponse create(ProductCreateRequest request) {
 		Product product = productRepository.save(new Product(request.name(), request.description(),
-			request.price(), request.maxPerOrder(), request.openAt()));
+			request.price(), request.maxPerOrder(), request.maxPerUser(), request.openAt()));
 		return toResponse(stockRepository.save(new Stock(product, request.totalQuantity())));
 	}
 
@@ -48,7 +48,7 @@ public class ProductService {
 	public ProductResponse update(Long productId, ProductUpdateRequest request) {
 		Stock stock = findStock(productId);
 		stock.getProduct().update(request.name(), request.description(),
-			request.price(), request.maxPerOrder(), request.openAt());
+			request.price(), request.maxPerOrder(), request.maxPerUser(), request.openAt());
 		eventPublisher.publishEvent(new ProductOpenTimeChanged(productId, request.openAt()));
 		return toResponse(stock);
 	}
@@ -82,6 +82,7 @@ public class ProductService {
 	private ProductResponse toResponse(Stock stock) {
 		Product product = stock.getProduct();
 		return new ProductResponse(product.getId(), product.getName(), product.getDescription(), product.getPrice(),
-			product.getMaxPerOrder(), product.getOpenAt(), stock.getTotalQuantity(), stock.getQuantity());
+			product.getMaxPerOrder(), product.getMaxPerUser(), product.getOpenAt(),
+			stock.getTotalQuantity(), stock.getQuantity());
 	}
 }

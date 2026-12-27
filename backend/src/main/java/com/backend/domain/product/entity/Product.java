@@ -35,22 +35,30 @@ public class Product extends BaseTimeEntity {
 	@Column(nullable = false)
 	private int maxPerOrder;
 
+	// 취소, 만료, 환불된 주문을 빼고 한 회원이 살 수 있는 수량의 합
+	@Column(nullable = false)
+	private int maxPerUser;
+
 	@Column(nullable = false)
 	private Instant openAt;
 
-	public Product(String name, String description, long price, int maxPerOrder, Instant openAt) {
+	public Product(String name, String description, long price, int maxPerOrder, int maxPerUser,
+		Instant openAt) {
 		this.name = name;
 		this.description = description;
 		this.price = price;
 		this.maxPerOrder = maxPerOrder;
+		this.maxPerUser = maxPerUser;
 		this.openAt = openAt;
 	}
 
-	public void update(String name, String description, long price, int maxPerOrder, Instant openAt) {
+	public void update(String name, String description, long price, int maxPerOrder, int maxPerUser,
+		Instant openAt) {
 		this.name = name;
 		this.description = description;
 		this.price = price;
 		this.maxPerOrder = maxPerOrder;
+		this.maxPerUser = maxPerUser;
 		this.openAt = openAt;
 	}
 

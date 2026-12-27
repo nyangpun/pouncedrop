@@ -12,6 +12,11 @@
 | 입장 정원 계산에서 이미 입장한 인원 빼기 (`queue-promote.lua`) | `QueueTests.concurrentPromotionsNeverExceedCapacity` | 정원 100명을 넘겨 입장시킴 |
 | 결과 미확정 결제가 있으면 새 결제를 막는 검사 (`PaymentTransactions.start`) | `PaymentTests.concurrentRequestsWithDifferentKeysChargeOnce` | 멱등키가 다른 동시 요청이 PG에 여러 번 승인을 요청함 |
 | 주문 소유자 확인 (`Order.isOwnedBy`) | `SecurityTests.strangerCannotTouchOthersOrder` | 남의 주문을 취소하거나 결제할 수 있음 |
+| 재고 `@Version` (구매 제한 관점) | `PurchaseLimitTests.concurrentOrdersOfOneMemberStayWithinLimit` | 1인당 3개인데 10개까지 삼 |
+| 재고를 읽은 뒤에 구매 수량을 세는 순서 (`OrderPlacer`) | 위와 같음 | 1인당 3개인데 4개를 삼 |
+| 겹친 재전송이 실패했을 때 먼저 만든 주문을 찾는 처리 (`OrderService.place`) | `PurchaseLimitTests.duplicatedRequestsAtLimitGetTheSameOrder` | 요청 10개 중 9개가 `PURCHASE_LIMIT_EXCEEDED` |
+
+구매 제한은 처음에 회원 행 락으로 만들었다. 그런데 락을 빼도 테스트가 통과해서, 실제로는 재고의 `@Version`이 막고 있다는 것을 알았다. 필요 없는 락은 지웠다.
 
 ## 전체 리뷰에서 찾은 문제
 실패하는 테스트를 먼저 만들고 고쳤다.

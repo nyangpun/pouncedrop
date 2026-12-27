@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.backend.domain.order.dto.OrderCreateRequest;
 import com.backend.domain.order.dto.OrderResponse;
+import com.backend.domain.order.service.OrderService;
 import com.backend.domain.order.service.QueuedOrderService;
 import com.backend.domain.product.dto.ProductUpdateRequest;
 import com.backend.domain.product.entity.Product;
@@ -45,6 +46,9 @@ class QueueTests extends IntegrationTest {
 
 	@Autowired
 	private QueueProperties properties;
+
+	@Autowired
+	private OrderService orderService;
 
 	@Autowired
 	private QueuedOrderService queuedOrderService;
@@ -97,7 +101,7 @@ class QueueTests extends IntegrationTest {
 		Long productId = fixtures.product(10, clock.instant().plus(Duration.ofHours(1))).getId();
 		queueService.enter(productId, 1L);
 
-		productService.update(productId, new ProductUpdateRequest("상품", "설명", 1000L, 1, clock.instant()));
+		productService.update(productId, new ProductUpdateRequest("상품", "설명", 1000L, 1, 1, clock.instant()));
 		queueService.promoteAll();
 		assertThat(queueService.getStatus(productId, 1L).state()).isEqualTo(ENTERED);
 	}
@@ -194,6 +198,26 @@ class QueueTests extends IntegrationTest {
 
 		productService.changeStock(productId, 0);
 		assertThatThrownBy(() -> queuedOrderService.place(buyer, "key-00000001", token, new OrderCreateRequest(productId, 1)))
+			.isInstanceOf(BusinessException.class);
+		assertThat(queueService.getStatus(productId, buyer).state()).isEqualTo(NONE);
+	}
+
+	@Test
+	void buyerAtPurchaseLimitReleasesPlace() {
+		Long productId = fixtures.limitedProduct(10, 2).getId();
+		Long buyer = fixtures.user().getId();
+		orderService.place(buyer, "key-00000001", new OrderCreateRequest(productId, 1));
+		queueService.enter(productId, buyer);
+		queueService.promoteAll();
+		String token = queueService.getStatus(productId, buyer).token();
+
+		// 2개는 못 사도 1개는 더 살 수 있으므로 자리를 남겨 둔다
+		assertThatThrownBy(() -> queuedOrderService.place(buyer, "key-00000002", token, new OrderCreateRequest(productId, 2)))
+			.isInstanceOf(BusinessException.class);
+		assertThat(queueService.getStatus(productId, buyer).state()).isEqualTo(ENTERED);
+
+		orderService.place(buyer, "key-00000003", new OrderCreateRequest(productId, 1));
+		assertThatThrownBy(() -> queuedOrderService.place(buyer, "key-00000004", token, new OrderCreateRequest(productId, 1)))
 			.isInstanceOf(BusinessException.class);
 		assertThat(queueService.getStatus(productId, buyer).state()).isEqualTo(NONE);
 	}

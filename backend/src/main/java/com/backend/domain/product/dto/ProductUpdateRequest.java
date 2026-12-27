@@ -15,6 +15,7 @@ public record ProductUpdateRequest(
 	@NotNull @Size(max = 2000) String description,
 	@NotNull @Min(1) @Max(100_000_000) Long price,
 	@NotNull @Min(1) @Max(100) Integer maxPerOrder,
+	@NotNull @Min(1) @Max(1_000_000) Integer maxPerUser,
 	@NotNull @SaleTime Instant openAt
 ) {
 }

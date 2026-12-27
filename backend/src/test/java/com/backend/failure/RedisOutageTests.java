@@ -134,7 +134,7 @@ class RedisOutageTests extends IntegrationTest {
 	void adminCanStillEditProductWithoutRedis() {
 		pauseRedis();
 		assertThatCode(() -> productService.update(productId,
-			new ProductUpdateRequest("변경", "설명", 1000L, 1, clock.instant()))).doesNotThrowAnyException();
+			new ProductUpdateRequest("변경", "설명", 1000L, 1, 1, clock.instant()))).doesNotThrowAnyException();
 		assertThat(productService.get(productId).name()).isEqualTo("변경");
 	}
 }

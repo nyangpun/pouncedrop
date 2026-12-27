@@ -48,7 +48,7 @@ class ProductTests extends IntegrationTest {
 	private StockRepository stockRepository;
 
 	private Map<String, Object> body(String name) {
-		return new HashMap<>(Map.of("name", name, "description", "설명", "price", 1000, "maxPerOrder", 2,
+		return new HashMap<>(Map.of("name", name, "description", "설명", "price", 1000, "maxPerOrder", 2, "maxPerUser", 4,
 			"openAt", "2030-01-01T00:00:00Z", "totalQuantity", 10));
 	}
 

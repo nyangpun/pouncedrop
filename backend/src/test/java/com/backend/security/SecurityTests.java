@@ -172,7 +172,7 @@ class SecurityTests extends IntegrationTest {
 		mvc.perform(post("/api/v1/admin/products").with(csrf()).with(user(new LoginUser(fixtures.admin())))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(Map.of("name", "상\u0000품", "description", "", "price", 1,
-					"maxPerOrder", 1, "openAt", "2030-01-01T00:00:00Z", "totalQuantity", 1))))
+					"maxPerOrder", 1, "maxPerUser", 1, "openAt", "2030-01-01T00:00:00Z", "totalQuantity", 1))))
 			.andExpect(status().isBadRequest());
 	}
 
@@ -188,7 +188,7 @@ class SecurityTests extends IntegrationTest {
 		mvc.perform(post("/api/v1/admin/products").with(csrf()).with(user(new LoginUser(fixtures.admin())))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(objectMapper.writeValueAsString(Map.of("name", "상품", "description", "", "price", 1,
-					"maxPerOrder", 1, "openAt", openAt, "totalQuantity", 1))))
+					"maxPerOrder", 1, "maxPerUser", 1, "openAt", openAt, "totalQuantity", 1))))
 			.andExpect(status().isBadRequest());
 	}
 

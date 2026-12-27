@@ -21,6 +21,13 @@ public interface OrderRepository extends JpaRepository<Order, Long>, OrderQueryR
 
 	long countByProductId(Long productId);
 
+	@Query("""
+		select coalesce(sum(o.quantity), 0) from Order o
+		where o.user.id = :userId and o.product.id = :productId and o.status not in :released
+		""")
+	long sumPurchased(@Param("userId") Long userId, @Param("productId") Long productId,
+		@Param("released") Collection<OrderStatus> released);
+
 	/** 결과가 정해지지 않은 결제가 있는 주문은 뺀다. */
 	@Query("""
 		select o.id from Order o
