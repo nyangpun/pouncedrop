@@ -13,6 +13,8 @@ import com.backend.global.response.PageResponse;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -24,7 +26,7 @@ public class ApiV1ProductController {
 
 	@GetMapping
 	public ApiResponse<PageResponse<ProductResponse>> search(
-		@RequestParam(required = false) String keyword,
+		@RequestParam(required = false) @Size(max = 100) @Pattern(regexp = "[^\\x00]*") String keyword,
 		@RequestParam(defaultValue = "0") @Min(0) @Max(10_000) int page,
 		@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 		return ApiResponse.ok(productService.search(keyword, page, size));
