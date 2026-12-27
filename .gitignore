@@ -1,0 +1,6 @@
+.history
+
+# 비밀 값
+.env
+.env.local
+application-secret.yml
