@@ -4,9 +4,11 @@ plugins {
 	id("io.spring.dependency-management") version "1.1.7"
 }
 
+val queryDslVersion = "5.1.0"
+
 group = "com"
 version = "0.0.1-SNAPSHOT"
-description = "Demo project for Spring Boot"
+description = "PounceDrop"
 
 java {
 	toolchain {
@@ -26,18 +28,36 @@ repositories {
 
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	implementation("org.springframework.boot:spring-boot-starter-data-redis")
 	implementation("org.springframework.boot:spring-boot-starter-web")
-	compileOnly("org.projectlombok:lombok")
-	developmentOnly("org.springframework.boot:spring-boot-devtools")
-	runtimeOnly("com.h2database:h2")
-	runtimeOnly("org.postgresql:postgresql")
-	annotationProcessor("org.projectlombok:lombok")
-	testImplementation("org.springframework.boot:spring-boot-starter-test")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
+	developmentOnly("org.springframework.boot:spring-boot-devtools")
+	runtimeOnly("org.postgresql:postgresql")
+
+	compileOnly("org.projectlombok:lombok")
+	annotationProcessor("org.projectlombok:lombok")
+
+	implementation("com.querydsl:querydsl-jpa:$queryDslVersion:jakarta")
+	annotationProcessor("com.querydsl:querydsl-apt:$queryDslVersion:jakarta")
+	annotationProcessor("jakarta.annotation:jakarta.annotation-api")
+	annotationProcessor("jakarta.persistence:jakarta.persistence-api")
+
+	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("org.springframework.security:spring-security-test")
+	testImplementation("org.springframework.boot:spring-boot-testcontainers")
+	testImplementation("org.testcontainers:postgresql")
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.withType<JavaCompile> {
+	options.encoding = "UTF-8"
+	options.compilerArgs.add("-parameters")
 }
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// 포크마다 전용 PostgreSQL/Redis 컨테이너를 쓰므로 테스트 클래스끼리 간섭하지 않는다
+	maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
 }

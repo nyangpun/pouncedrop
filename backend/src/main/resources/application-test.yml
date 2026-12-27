@@ -1,11 +1,8 @@
+# DB와 Redis 접속 정보는 Testcontainers(@ServiceConnection)가 채운다
 spring:
+  jpa:
+    hibernate:
+      ddl-auto: create
   data:
     redis:
-      port: 26380
-  datasource:
-    url: jdbc:h2:mem:db_test;MODE=MySQL # 메모리 DB
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
-    hikari:
-      auto-commit: false
+      timeout: 2s

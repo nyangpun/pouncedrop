@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:15432/pouncedrop
+    username: ${POSTGRES_USER:pounce}
+    password: ${POSTGRES_PASSWORD:}
+  data:
+    redis:
+      host: localhost
+      port: 16379
+      timeout: 2s
+logging:
+  level:
+    com.backend: DEBUG
+    org.hibernate.SQL: DEBUG

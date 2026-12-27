@@ -1,0 +1,29 @@
+package com.backend.support;
+
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.ActiveProfiles;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
+
+/**
+ * PostgreSQL, Redis 컨테이너를 JVM마다 한 번만 띄워 모든 통합 테스트가 공유한다.
+ * 컨테이너는 테스트 JVM이 끝나면 Testcontainers(Ryuk)가 정리한다.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+public abstract class IntegrationTest {
+
+	@ServiceConnection
+	static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
+
+	@ServiceConnection(name = "redis")
+	static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
+
+	static {
+		POSTGRES.start();
+		REDIS.start();
+	}
+}
