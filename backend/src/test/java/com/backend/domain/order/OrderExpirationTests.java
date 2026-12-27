@@ -105,6 +105,16 @@ class OrderExpirationTests extends IntegrationTest {
 	}
 
 	@Test
+	void backlogLargerThanOneBatchIsClearedAtOnce() {
+		Product product = fixtures.openProduct(150);
+		IntStream.range(0, 150).forEach(i -> order(product));
+		clock.advance(PAYMENT_TIMEOUT);
+
+		expirationService.expireOverdue();
+		assertThat(fixtures.remaining(product.getId())).isEqualTo(150);
+	}
+
+	@Test
 	void overdueOrderCannotBePaidEvenBeforeSchedulerRuns() {
 		Long orderId = order(fixtures.openProduct(1));
 		clock.advance(PAYMENT_TIMEOUT);

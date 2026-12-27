@@ -11,7 +11,9 @@ import com.backend.domain.product.entity.Stock;
 
 public interface StockRepository extends JpaRepository<Stock, Long> {
 
-	Optional<Stock> findByProductId(Long productId);
+	/** 재고를 쓰는 곳은 모두 상품도 함께 읽는다. */
+	@Query("select s from Stock s join fetch s.product where s.product.id = :productId")
+	Optional<Stock> findByProductId(@Param("productId") Long productId);
 
 	/**
 	 * 재고 복구는 조건이 없어 한 문장으로 끝낸다. 재시도가 필요 없고,

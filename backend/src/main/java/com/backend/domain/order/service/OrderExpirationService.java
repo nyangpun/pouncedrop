@@ -29,6 +29,17 @@ public class OrderExpirationService {
 	 * 서버 여러 대가 같은 주문을 집어도 OrderExpirer가 행을 잠그고 다시 확인하므로 재고는 한 번만 복구된다.
 	 */
 	public int expireOverdue() {
+		int total = 0;
+		int expired;
+		do {
+			expired = expireBatch();
+			total += expired;
+			// 밀린 주문이 많으면 다음 주기를 기다리지 않고 이어서 처리한다
+		} while (expired == BATCH_SIZE);
+		return total;
+	}
+
+	private int expireBatch() {
 		int expired = 0;
 		List<Long> orderIds = orderRepository.findOverdueIds(
 			OrderStatus.PENDING_PAYMENT, clock.instant(), PaymentStatus.UNSETTLED, Limit.of(BATCH_SIZE));

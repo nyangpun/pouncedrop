@@ -30,7 +30,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "orders",
 	uniqueConstraints = @UniqueConstraint(name = "uk_orders_idempotency", columnNames = {"user_id", "idempotency_key"}),
-	indexes = @Index(name = "idx_orders_status_deadline", columnList = "status, payment_deadline"))
+	indexes = {
+		@Index(name = "idx_orders_status_deadline", columnList = "status, payment_deadline"),
+		@Index(name = "idx_orders_product_status", columnList = "product_id, status")})
 public class Order extends BaseTimeEntity {
 
 	@Id
