@@ -24,10 +24,10 @@ import com.backend.domain.payment.gateway.PaymentGateway;
 public abstract class IntegrationTest {
 
 	@ServiceConnection
-	static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
+	protected static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
 	@ServiceConnection(name = "redis")
-	static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
+	protected static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4").withExposedPorts(6379);
 
 	@Autowired
 	protected TestClock clock;
